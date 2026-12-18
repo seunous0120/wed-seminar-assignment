@@ -1,0 +1,1 @@
+SELECT reply FROM replys INNER JOIN users ON replys.user_id = users.id WHERE users.first_name = "Jane" AND users.last_name = "Smith";

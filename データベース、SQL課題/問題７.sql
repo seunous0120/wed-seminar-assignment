@@ -1,0 +1,1 @@
+SELECT tweets.tweet, GROUP_CONCAT(replys.reply SEPARATOR "\n") FROM tweets LEFT JOIN replys ON tweets.id = replys.tweet_id GROUP BY tweets.id, tweets.tweet;

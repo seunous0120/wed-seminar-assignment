@@ -1,0 +1,1 @@
+SELECT tweet FROM tweets INNER JOIN users ON tweets.user_id = users.id WHERE users.first_name = "John" AND users.last_name = "Doe";

@@ -1,0 +1,1 @@
+SELECT COUNT(*) FROM tweets INNER JOIN users ON users.id = tweets.user_id WHERE users.first_name = "Charlie" AND users.last_name = "Brown";

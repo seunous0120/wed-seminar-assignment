@@ -1,0 +1,229 @@
+-----------------課題１-----------------
+
+127.0.0.1/twitter/users/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   行 0 -  9 の表示 (合計 10, クエリの実行時間： 0.0003 秒。)
+
+
+SELECT first_name,last_name FROM users;
+
+
+first_name	last_name	
+John	Doe	
+Jane	Smith	
+Alice	Johnson	
+Bob	Williams	
+Charlie	Brown	
+David	Miller	
+Eve	Davis	
+Frank	Wilson	
+Grace	Moore	
+Hannah	Taylor	
+
+
+-----------------課題2-----------------
+
+127.0.0.1/twitter/tweets/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   行 0 -  0 の表示 (合計 1, クエリの実行時間： 0.0004 秒。)
+
+
+SELECT tweet FROM tweets INNER JOIN users ON tweets.user_id = users.id WHERE users.first_name = "John" AND users.last_name = "Doe";
+
+
+
+Just had a great lunch!	
+
+
+
+-----------------課題3-----------------
+
+127.0.0.1/twitter/replys/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   行 0 -  0 の表示 (合計 1, クエリの実行時間： 0.0004 秒。)
+
+
+SELECT reply FROM replys INNER JOIN users ON replys.user_id = users.id WHERE users.first_name = "Jane" AND users.last_name = "Smith";
+
+
+
+Sounds delicious!	
+
+
+
+-----------------課題4-----------------
+ 返り値が空でした (行数 0)。 (クエリの実行時間： 0.0017 秒。)
+SELECT users.first_name, users.last_name FROM users LEFT JOIN replys ON users.id = replys.user_id WHERE replys.user_id IS NULL;
+
+first_name	last_name	
+
+
+
+-----------------課題5-----------------
+127.0.0.1/twitter/tweets/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   SQL は正常に実行されました。 (クエリの実行時間： 0.0017 秒。)
+
+
+SELECT COUNT(*) FROM tweets INNER JOIN users ON users.id = tweets.user_id WHERE users.first_name = "Charlie" AND users.last_name = "Brown";
+
+
+
+1	
+
+
+
+-----------------課題6-----------------
+
+127.0.0.1/twitter/replys/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   行 0 -  9 の表示 (合計 10, クエリの実行時間： 0.0034 秒。)
+
+
+SELECT replys.tweet_id, COUNT(*) FROM replys GROUP BY replys.tweet_id HAVING COUNT(*) =(
+    SELECT MAX(cnt) FROM ( SELECT COUNT(*) AS cnt FROM replys GROUP BY replys.tweet_id) AS sub);
+
+
+tweet_id	COUNT(*)	
+1	1	
+2	1	
+3	1	
+4	1	
+5	1	
+6	1	
+7	1	
+8	1	
+9	1	
+10	1	
+
+
+
+
+-----------------課題7-----------------
+
+127.0.0.1/twitter/tweets/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   行 0 -  9 の表示 (合計 10, クエリの実行時間： 0.0130 秒。)
+
+
+SELECT tweets.tweet, GROUP_CONCAT(replys.reply SEPARATOR "\n") FROM tweets LEFT JOIN replys ON tweets.id = replys.tweet_id GROUP BY tweets.id, tweets.tweet;
+
+
+tweet	GROUP_CONCAT(replys.reply SEPARATOR "\n")	
+Just had a great lunch!	Sounds delicious!	
+Loving the new season of my favorite show.	Which show are you watching?	
+What a beautiful day!	Indeed, it’s wonderful!	
+Excited about the weekend plans.	What are your plans?	
+Just finished reading an amazing book.	I’d love to read that book too!	
+Feeling blessed today.	You are always so positive!	
+Can’t wait for the holidays.	Any special plans for the holidays?	
+Had a great workout session this morning.	Good for you! Keep it up.	
+Learning something new every day.	Learning is the key to success.	
+Coffee is life.	Totally agree!	
+
+
+
+-----------------課題8-----------------
+
+127.0.0.1/twitter/users/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   行 0 -  9 の表示 (合計 10, クエリの実行時間： 0.0009 秒。)
+
+
+SELECT users.id AS users_id, COUNT(DISTINCT tweets.id) AS tweets_id_count, COUNT(DISTINCT replys.id) AS replys_id_count FROM users 
+LEFT JOIN tweets ON users.id = tweets.user_id
+LEFT JOIN replys ON users.id = replys.user_id
+GROUP BY users.id;
+
+
+users_id	tweets_id_count	replys_id_count	
+1	1	1	
+2	1	1	
+3	1	1	
+4	1	1	
+5	1	1	
+6	1	1	
+7	1	1	
+8	1	1	
+9	1	1	
+10	1	1	
+
+
+
+-----------------課題9-----------------
+
+127.0.0.1/twitter/users/		http://localhost/phpmyadmin/index.php?route=/database/sql&db=twitter
+
+   行 0 -  9 の表示 (合計 10, クエリの実行時間： 0.0004 秒。)
+
+
+SELECT users.first_name, users.last_name 
+FROM users 
+LEFT JOIN replys ON users.id = replys.user_id
+GROUP BY users.id
+HAVING COUNT(replys.id) = (
+    SELECT MAX(cnt)
+    FROM (
+        SELECT COUNT(replys.user_id) AS cnt
+        FROM replys
+        GROUP BY replys.user_id
+        ) AS sub
+);
+
+
+first_name	last_name	
+John	Doe	
+Jane	Smith	
+Alice	Johnson	
+Bob	Williams	
+Charlie	Brown	
+David	Miller	
+Eve	Davis	
+Frank	Wilson	
+Grace	Moore	
+Hannah	Taylor	
+
+
+
+
+-----------------課題10-----------------
+
+
+127.0.0.1/twitter/users/		http://localhost/phpmyadmin/index.php?route=/import
+
+   行 0 - 19 の表示 (合計 20, クエリの実行時間： 0.0127 秒。)
+
+
+SELECT tweets.tweet, NULL AS reply, users.first_name,users.last_name 
+FROM users
+LEFT JOIN tweets ON users.id = tweets.user_id
+UNION
+SELECT replys.reply, tweets.tweet, users.first_name, users.last_name 
+FROM replys
+LEFT JOIN users ON users.id = replys.user_id
+LEFT JOIN tweets ON tweets.id = replys.tweet_id;
+
+
+tweet	reply	first_name	last_name	
+Just had a great lunch!	NULL	John	Doe	
+Loving the new season of my favorite show.	NULL	Jane	Smith	
+What a beautiful day!	NULL	Alice	Johnson	
+Excited about the weekend plans.	NULL	Bob	Williams	
+Just finished reading an amazing book.	NULL	Charlie	Brown	
+Feeling blessed today.	NULL	David	Miller	
+Can’t wait for the holidays.	NULL	Eve	Davis	
+Had a great workout session this morning.	NULL	Frank	Wilson	
+Learning something new every day.	NULL	Grace	Moore	
+Coffee is life.	NULL	Hannah	Taylor	
+Sounds delicious!	Just had a great lunch!	Jane	Smith	
+Which show are you watching?	Loving the new season of my favorite show.	Alice	Johnson	
+Indeed, it’s wonderful!	What a beautiful day!	Bob	Williams	
+What are your plans?	Excited about the weekend plans.	Charlie	Brown	
+I’d love to read that book too!	Just finished reading an amazing book.	David	Miller	
+You are always so positive!	Feeling blessed today.	Eve	Davis	
+Any special plans for the holidays?	Can’t wait for the holidays.	Frank	Wilson	
+Good for you! Keep it up.	Had a great workout session this morning.	Grace	Moore	
+Learning is the key to success.	Learning something new every day.	Hannah	Taylor	
+Totally agree!	Coffee is life.	John	Doe	
+
+
